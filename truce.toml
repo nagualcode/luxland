@@ -1,0 +1,21 @@
+[vendor]
+name = "Jardim Sonoro"
+id = "com.jardimsonoro"
+url = "https://github.com/nagualcode/luxland"
+au_manufacturer = "JdSn"
+
+[[plugin]]
+name = "Luxland"
+bundle_id = "luxland"
+crate = "luxland"
+category = "instrument"
+description = """
+A small, well-lit country of digital pianos. Sixteen residents, each of \
+them a handful of strands of light that answer the hand one by one. No \
+samples, no synthesiser with knobs on it, and hardly any furniture.
+"""
+fourcc = "Luxl"
+au3_subtype = "LuxX"
+au_tag = "Synthesizer"
+vst3_subcategory = "Synth"
+au3_name = "Luxland (AUv3)"

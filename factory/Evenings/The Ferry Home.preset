@@ -1,0 +1,14 @@
+uuid = "78c534a2-a0e8-514f-85ed-a5f6d9505cfc"
+name = "The Ferry Home"
+category = "Evenings"
+author = "Jardim Sonoro"
+comment = "Grand and Crystal under the same keys. This is what a key change sounds like before it happens."
+
+[params]
+tone = 0
+second = 12
+blend = 0.62
+chorus = 0.93
+space = 0.38
+decay = 2.8
+volume = -2.4

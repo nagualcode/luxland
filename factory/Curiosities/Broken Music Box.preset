@@ -1,0 +1,18 @@
+uuid = "eef9ca56-4007-5b95-9ddf-b38a5e34d4a4"
+name = "Broken Music Box"
+category = "Curiosities"
+author = "Jardim Sonoro"
+comment = "Mallets and Clavichord, small, high, and not entirely safe."
+
+[params]
+tone = 15
+second = 15
+blend = 0.55
+body = -0.45
+bright = 0.2
+chorus = 0.5
+chorus_rate = 1.4
+space = 0.45
+decay = 3.4
+volume = 3.1
+stretch = 1.8

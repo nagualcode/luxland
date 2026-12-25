@@ -1,0 +1,8 @@
+uuid = "60d71e2c-2649-5b9f-819c-daef3084badd"
+name = "Glass"
+category = "Residents"
+author = "Jardim Sonoro"
+comment = "Clear all the way down. Play it softly and it nearly is not there."
+
+[params]
+tone = 7

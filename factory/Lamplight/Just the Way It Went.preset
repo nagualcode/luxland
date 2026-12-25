@@ -1,0 +1,15 @@
+uuid = "b932a86e-efb3-598b-bb18-8f2fe0995fea"
+name = "Just the Way It Went"
+category = "Lamplight"
+author = "Jardim Sonoro"
+comment = "Tine through a slow phaser: seventies radio, a warm car, the long way round."
+
+[params]
+tone = 6
+body = 0.1
+chorus = 0.0
+phaser = 0.72
+phaser_rate = 0.32
+space = 0.15
+decay = 1.8
+volume = 2.1

@@ -1,0 +1,8 @@
+uuid = "f28c2486-3667-5165-abfe-1cacc334ac4f"
+name = "Mallets"
+category = "Residents"
+author = "Jardim Sonoro"
+comment = "Vibes with harder sticks."
+
+[params]
+tone = 15

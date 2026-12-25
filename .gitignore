@@ -1,0 +1,7 @@
+target/
+dist/
+renders/
+# Recordings and papers by other people: studied, not redistributed.
+reference/
+__pycache__/
+*.DS_Store

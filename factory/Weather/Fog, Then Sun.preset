@@ -1,0 +1,16 @@
+uuid = "a5f61714-1466-5a77-ba22-cf1c0cfb3c3d"
+name = "Fog, Then Sun"
+category = "Weather"
+author = "Jardim Sonoro"
+comment = "Silk without its hammers in a room without walls."
+
+[params]
+tone = 10
+bright = -0.55
+punch = 0.15
+release = 3.2
+chorus = 0.8
+chorus_rate = 0.12
+space = 0.85
+decay = 7.0
+volume = -3.4

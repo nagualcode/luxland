@@ -1,0 +1,17 @@
+uuid = "a1d9b300-22de-581b-a912-6a59bff6d275"
+name = "The Man in the Grey Coat"
+category = "Curiosities"
+author = "Jardim Sonoro"
+comment = "Harpsichord and Vibes. He has been standing on that corner since the second reel."
+
+[params]
+tone = 3
+second = 6
+blend = 0.75
+chorus = 0.3
+chorus_rate = 0.3
+tremolo = 0.25
+tremolo_rate = 5.2
+space = 0.4
+decay = 2.8
+volume = -0.4

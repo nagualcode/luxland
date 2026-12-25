@@ -1,0 +1,13 @@
+uuid = "24efa9b6-eb2d-5ab2-a3f1-299aafbab484"
+name = "Glass Slipper"
+category = "Lamplight"
+author = "Jardim Sonoro"
+comment = "Crystal with everything the chorus has. A ballad in a white suit."
+
+[params]
+tone = 11
+bright = 0.1
+chorus = 1.0
+chorus_rate = 0.55
+space = 0.4
+decay = 2.8

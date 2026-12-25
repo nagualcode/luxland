@@ -1,0 +1,14 @@
+uuid = "f91e0265-2df9-5256-b4b0-918db19556b2"
+name = "Hotel Bar, 1962"
+category = "Curiosities"
+author = "Jardim Sonoro"
+comment = "Vibes with the motor running. The pianist is on his break."
+
+[params]
+tone = 5
+chorus = 0.0
+tremolo = 0.5
+tremolo_rate = 5.4
+space = 0.35
+decay = 2.6
+volume = 1.8

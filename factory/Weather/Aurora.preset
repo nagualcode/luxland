@@ -1,0 +1,19 @@
+uuid = "a157031a-8b9c-5bbe-aba9-0eec38c8e83a"
+name = "Aurora"
+category = "Weather"
+author = "Jardim Sonoro"
+comment = "Crystal and Vibes, a slow phaser, a long sky. Hold the pedal and wait."
+
+[params]
+tone = 11
+second = 6
+blend = 0.7
+punch = 0.5
+release = 2.5
+chorus = 0.7
+chorus_rate = 0.18
+phaser = 0.5
+phaser_rate = 0.09
+space = 0.75
+decay = 6.0
+volume = -1.3

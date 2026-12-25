@@ -1,0 +1,16 @@
+uuid = "acc1e213-a15e-52de-965a-f53ef993dccb"
+name = "Sunday Best"
+category = "Daylight"
+author = "Jardim Sonoro"
+comment = "Grand and Studio Electric: choir practice at eleven, hands in the air by half past."
+
+[params]
+tone = 0
+second = 14
+blend = 0.6
+bright = 0.1
+chorus = 0.6
+chorus_rate = 0.35
+space = 0.3
+decay = 2.0
+volume = -1.2

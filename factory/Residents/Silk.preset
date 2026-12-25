@@ -1,0 +1,8 @@
+uuid = "054743ae-a931-54a3-8922-78f18277c63f"
+name = "Silk"
+category = "Residents"
+author = "Jardim Sonoro"
+comment = "Two electrics that finish each other's sentences."
+
+[params]
+tone = 10

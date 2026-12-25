@@ -1,0 +1,15 @@
+uuid = "e9ec30bb-3e6d-5806-96d7-abf1da1f37be"
+name = "Ladder, Walked Under"
+category = "Curiosities"
+author = "Jardim Sonoro"
+comment = "Clav, dry, no help from anybody."
+
+[params]
+tone = 4
+body = 0.2
+bright = -0.15
+punch = 1.2
+release = 0.5
+chorus = 0.0
+lamp = 1.1
+volume = -2.8

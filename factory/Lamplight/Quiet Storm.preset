@@ -1,0 +1,16 @@
+uuid = "fffddf8b-3f14-584f-be48-bedf36b87324"
+name = "Quiet Storm"
+category = "Lamplight"
+author = "Jardim Sonoro"
+comment = "Silk and Velvet, low light, late programme."
+
+[params]
+tone = 10
+second = 9
+blend = 0.5
+bright = -0.2
+chorus = 0.8
+chorus_rate = 0.28
+space = 0.3
+decay = 2.4
+volume = -2.6

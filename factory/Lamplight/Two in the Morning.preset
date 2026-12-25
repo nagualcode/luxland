@@ -1,0 +1,12 @@
+uuid = "db8d1c98-b25b-58bd-b3e6-99afae654b2a"
+name = "Two in the Morning"
+category = "Lamplight"
+author = "Jardim Sonoro"
+comment = "Tine with a slow chorus. Everybody is still here and nobody is dancing."
+
+[params]
+tone = 6
+chorus = 0.75
+chorus_rate = 0.42
+space = 0.25
+decay = 2.2

@@ -1,0 +1,8 @@
+uuid = "5e308a02-4a92-5603-b2a7-4aac47d9c226"
+name = "Velvet"
+category = "Residents"
+author = "Jardim Sonoro"
+comment = "The oldest of the electrics: warm, a little hoarse, good company."
+
+[params]
+tone = 8

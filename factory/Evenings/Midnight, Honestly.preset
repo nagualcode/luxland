@@ -1,0 +1,16 @@
+uuid = "e26538aa-2d23-508d-8e02-4b107abe695f"
+name = "Midnight, Honestly"
+category = "Evenings"
+author = "Jardim Sonoro"
+comment = "A grand played with the lamp turned down. For songs in which somebody has already left."
+
+[params]
+tone = 0
+body = 0.15
+bright = -0.38
+punch = 0.8
+chorus = 0.35
+chorus_rate = 0.22
+space = 0.3
+decay = 2.6
+volume = -3.0

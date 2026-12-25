@@ -1,0 +1,8 @@
+uuid = "4594557e-04c3-539a-809e-1002e837afc5"
+name = "Vibes"
+category = "Residents"
+author = "Jardim Sonoro"
+comment = "Metal, air and patience. The motor is on the wheel."
+
+[params]
+tone = 5

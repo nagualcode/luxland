@@ -1,0 +1,14 @@
+uuid = "d0ff0702-1320-59aa-84ea-4a3bddb34e0d"
+name = "Credits Roll"
+category = "Evenings"
+author = "Jardim Sonoro"
+comment = "Grand and Bell in a very large room. The film was not that good; the ending is."
+
+[params]
+tone = 0
+second = 10
+blend = 0.5
+bright = -0.1
+space = 0.6
+decay = 4.2
+volume = -2.3

@@ -1,0 +1,17 @@
+uuid = "0fd3904f-b41d-55b0-a0f3-622aa51bc7b9"
+name = "Permafrost"
+category = "Weather"
+author = "Jardim Sonoro"
+comment = "Velvet, hammers off, dampers late. It moves a metre a year."
+
+[params]
+tone = 8
+body = 0.4
+bright = -0.8
+punch = 0.0
+release = 4.0
+chorus = 0.6
+chorus_rate = 0.08
+space = 1.0
+decay = 8.0
+volume = -8.2

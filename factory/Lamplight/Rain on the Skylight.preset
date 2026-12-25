@@ -1,0 +1,15 @@
+uuid = "593b6cf8-7697-53fa-9bd0-481381c4f8f5"
+name = "Rain on the Skylight"
+category = "Lamplight"
+author = "Jardim Sonoro"
+comment = "Glass with a fast, shallow tremolo. Three notes are usually enough."
+
+[params]
+tone = 7
+chorus = 0.6
+chorus_rate = 0.7
+tremolo = 0.3
+tremolo_rate = 5.8
+space = 0.45
+decay = 3.2
+volume = 1.4

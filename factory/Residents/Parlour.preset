@@ -1,0 +1,8 @@
+uuid = "421924b7-eeb0-51e8-a617-396c61c2a733"
+name = "Parlour"
+category = "Residents"
+author = "Jardim Sonoro"
+comment = "A grand in a smaller room, with opinions about brass bands."
+
+[params]
+tone = 12

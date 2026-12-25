@@ -1,0 +1,16 @@
+uuid = "4e0359c3-419a-5726-9c1c-b1bf393fafcd"
+name = "Thirteen Black Cats"
+category = "Curiosities"
+author = "Jardim Sonoro"
+comment = "Clav through a phaser. Play it like a drum; it has never been convinced it is not one."
+
+[params]
+tone = 4
+bright = 0.2
+punch = 1.3
+release = 0.6
+chorus = 0.0
+phaser = 0.45
+phaser_rate = 0.6
+lamp = 0.8
+volume = 2.7

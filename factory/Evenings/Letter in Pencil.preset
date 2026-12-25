@@ -1,0 +1,14 @@
+uuid = "96c48aa8-81fa-5613-8b9a-46becdd1031a"
+name = "Letter in Pencil"
+category = "Evenings"
+author = "Jardim Sonoro"
+comment = "Parlour grand, close, almost no movement. Mistakes are audible, which is the point."
+
+[params]
+tone = 12
+bright = -0.2
+chorus = 0.15
+chorus_rate = 0.2
+space = 0.18
+decay = 1.6
+volume = -1.0

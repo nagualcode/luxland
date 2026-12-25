@@ -1,0 +1,8 @@
+uuid = "d4ff2ca0-b513-5e8f-9a28-a1480e77f686"
+name = "Close Grand"
+category = "Residents"
+author = "Jardim Sonoro"
+comment = "The same family, one chair nearer. Brighter, and it hears everything you do."
+
+[params]
+tone = 1

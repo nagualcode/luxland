@@ -1,0 +1,8 @@
+uuid = "5ec73f03-2171-5473-b8e8-2731624589b8"
+name = "Bell"
+category = "Residents"
+author = "Jardim Sonoro"
+comment = "More bell than note at the top of the keyboard, more note than bell at the bottom."
+
+[params]
+tone = 9

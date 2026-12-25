@@ -1,0 +1,17 @@
+uuid = "e54f57df-7ae9-5b18-9fde-f44b2ce10cc3"
+name = "Warehouse at Five"
+category = "Daylight"
+author = "Jardim Sonoro"
+comment = "A short, hard grand for one-bar loops. Keep the velocity up and the lights off."
+
+[params]
+tone = 1
+body = -0.2
+bright = 0.42
+punch = 1.5
+release = 0.55
+chorus = 0.0
+space = 0.08
+decay = 0.8
+lamp = 0.6
+volume = 3.4

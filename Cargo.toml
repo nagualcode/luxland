@@ -1,0 +1,53 @@
+[package]
+name = "luxland"
+version = "0.1.0"
+edition = "2024"
+description = "Luxland: a small, well-lit country of digital pianos"
+authors = ["Jardim Sonoro", "nagualcode"]
+license = "MIT"
+repository = "https://github.com/nagualcode/luxland"
+
+[lib]
+crate-type = ["cdylib", "staticlib", "rlib"]
+
+[[bin]]
+name = "luxland-render"
+path = "src/bin/render.rs"
+
+[features]
+default = ["clap", "vst3", "au"]
+clap = ["dep:truce-clap", "dep:clap-sys"]
+vst3 = ["dep:truce-vst3"]
+au = ["dep:truce-au"]
+rt-paranoid = ["truce/rt-paranoid"]
+
+[dependencies]
+truce = { version = "=6.3.0", default-features = false }
+truce-core = { version = "=6.3.0" }
+truce-egui = { version = "=6.3.0" }
+egui = { version = "0.34" }
+truce-clap = { version = "=6.3.0", optional = true }
+truce-vst3 = { version = "=6.3.0", optional = true }
+truce-au = { version = "=6.3.0", optional = true }
+clap-sys = { version = "0.5", optional = true }
+
+[dev-dependencies]
+truce-test = { version = "=6.3.0" }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+
+# Published binaries: fat LTO, no symbols.
+[profile.dist]
+inherits = "release"
+lto = "fat"
+strip = true
+
+# Release speed, with the checks of a debug build: `cargo test --profile checked`.
+[profile.checked]
+inherits = "release"
+overflow-checks = true
+debug-assertions = true
+strip = false

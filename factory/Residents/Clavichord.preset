@@ -1,0 +1,8 @@
+uuid = "439ff6bb-3d13-5b5f-b867-13c44d4116ff"
+name = "Clavichord"
+category = "Residents"
+author = "Jardim Sonoro"
+comment = "Quieter than its cousin and twice as stubborn."
+
+[params]
+tone = 14

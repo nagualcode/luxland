@@ -1,0 +1,15 @@
+uuid = "d6ce1b0e-8f08-5aca-a366-bd47a9d44ed6"
+name = "Rubber Shoes"
+category = "Daylight"
+author = "Jardim Sonoro"
+comment = "Electric grand, dry and springy, for a song that changes its mind every four bars."
+
+[params]
+tone = 2
+bright = 0.25
+punch = 1.4
+chorus = 0.55
+chorus_rate = 0.8
+space = 0.1
+decay = 1.2
+volume = 0.4

@@ -1,0 +1,12 @@
+uuid = "16613fb8-1265-5369-9bc0-ae213e404c20"
+name = "Powdered Wig"
+category = "Curiosities"
+author = "Jardim Sonoro"
+comment = "Harpsichord with a chorus, as baroque as nineteen sixty-seven."
+
+[params]
+tone = 3
+chorus = 0.7
+chorus_rate = 0.45
+space = 0.3
+decay = 2.4

@@ -1,0 +1,8 @@
+uuid = "208b9cda-42e4-5da4-9059-3a29a1170b80"
+name = "Crystal"
+category = "Residents"
+author = "Jardim Sonoro"
+comment = "The modern one. Bright without being loud, which is rarer than it sounds."
+
+[params]
+tone = 11

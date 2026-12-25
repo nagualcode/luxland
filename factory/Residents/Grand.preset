@@ -1,0 +1,7 @@
+uuid = "1cab4064-cca6-5719-bae9-19b082e1d985"
+name = "Grand"
+category = "Residents"
+author = "Jardim Sonoro"
+comment = "The capital. Broad, polished, and slightly in love with itself. Exactly as measured, chorus included."
+
+[params]

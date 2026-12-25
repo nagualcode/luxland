@@ -1,0 +1,15 @@
+uuid = "9167c3bd-0ac0-5a86-907d-33b9778208dc"
+name = "Large Spectacles"
+category = "Daylight"
+author = "Jardim Sonoro"
+comment = "Close grand, wide chorus, plenty of hammer: up-tempo, in a hat, waving to the balcony."
+
+[params]
+tone = 1
+bright = 0.15
+punch = 1.35
+chorus = 0.93
+chorus_rate = 0.4
+space = 0.14
+decay = 1.4
+volume = 0.3

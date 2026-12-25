@@ -1,0 +1,12 @@
+uuid = "ca57b6f0-36a6-5fd4-ac0a-355b9f35b679"
+name = "Slow Dance, Last Dance"
+category = "Evenings"
+author = "Jardim Sonoro"
+comment = "The grand of half the ballads of a certain decade: chorus on, a hall behind it, and no hurry at all."
+
+[params]
+tone = 0
+chorus = 1.0
+chorus_rate = 0.3
+space = 0.42
+decay = 3.0

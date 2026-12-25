@@ -1,0 +1,8 @@
+uuid = "9b7ca535-6ea7-5255-8485-f7b6645ad96d"
+name = "Clav"
+category = "Residents"
+author = "Jardim Sonoro"
+comment = "Short sentences, sharp elbows. Leave gaps."
+
+[params]
+tone = 4

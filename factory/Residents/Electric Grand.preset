@@ -1,0 +1,8 @@
+uuid = "496d5a79-1054-50e0-8371-7982a1710ead"
+name = "Electric Grand"
+category = "Residents"
+author = "Jardim Sonoro"
+comment = "A grand that was wired for a stadium and has never quite come home."
+
+[params]
+tone = 2

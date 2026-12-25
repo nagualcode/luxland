@@ -1,0 +1,8 @@
+uuid = "20f10234-5877-5c69-8580-a087aa9f1923"
+name = "Studio Electric"
+category = "Residents"
+author = "Jardim Sonoro"
+comment = "An electric grand with the lid down and the tape running."
+
+[params]
+tone = 13

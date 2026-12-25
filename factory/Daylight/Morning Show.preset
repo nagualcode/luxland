@@ -1,0 +1,15 @@
+uuid = "b8e4d9c5-7e77-539e-a008-18e8a1f5427d"
+name = "Morning Show"
+category = "Daylight"
+author = "Jardim Sonoro"
+comment = "Bright, cheerful, and gone by nine."
+
+[params]
+tone = 1
+second = 12
+blend = 0.45
+bright = 0.2
+chorus = 0.7
+chorus_rate = 0.5
+space = 0.12
+decay = 1.2

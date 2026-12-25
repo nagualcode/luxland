@@ -1,0 +1,16 @@
+uuid = "c0d7f2c7-1f5c-58a4-9a8e-9ecd447506ef"
+name = "Suitcase, Open"
+category = "Lamplight"
+author = "Jardim Sonoro"
+comment = "Velvet, walking from one side of the room to the other. The way it was done before there was a choice."
+
+[params]
+tone = 8
+body = 0.12
+chorus = 0.0
+tremolo = 0.62
+tremolo_rate = 4.6
+space = 0.12
+decay = 1.4
+lamp = 1.15
+volume = 1.2

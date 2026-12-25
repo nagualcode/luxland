@@ -1,0 +1,8 @@
+uuid = "d8687741-3262-578f-b7cb-6b77f77352d7"
+name = "Tine"
+category = "Residents"
+author = "Jardim Sonoro"
+comment = "Round below, a small bell on top when you mean it."
+
+[params]
+tone = 6

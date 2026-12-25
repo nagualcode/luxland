@@ -1,0 +1,8 @@
+uuid = "5ebb9d09-5f39-5cdf-9294-9697456e50d5"
+name = "Harpsichord"
+category = "Residents"
+author = "Jardim Sonoro"
+comment = "Plucked, precise, dressed for a portrait. Harder keys are mostly brighter keys."
+
+[params]
+tone = 3
