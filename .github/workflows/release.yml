@@ -59,7 +59,6 @@ jobs:
           - name: macOS (Apple Silicon and Intel)
             os: macos-15
             slug: macOS-universal
-            formats: "--clap --vst3 --au2"
           - name: Windows (x86_64)
             os: windows-2022
             slug: Windows-x86_64
@@ -88,7 +87,7 @@ jobs:
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
-          targets: ${{ runner.os == 'macOS' && 'x86_64-apple-darwin' || '' }}
+          targets: ${{ runner.os == 'macOS' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
 
       - name: Cache cargo
         uses: Swatinem/rust-cache@v2
@@ -109,34 +108,24 @@ jobs:
         run: cargo test --profile checked --lib --no-default-features --features rt-paranoid --locked
 
       - name: Build plugin bundles
+        if: runner.os != 'macOS'
         shell: bash
         run: cargo truce build ${{ matrix.formats }} --verbose || cargo truce build ${{ matrix.formats }}
 
-      # The bundles are for the Mac they were built on; this adds the other.
-      # codesign does not take every file that has two halves, so each is
-      # signed in a bundle of its own, with the same contents, and then they
-      # are put together.
-      - name: Add the Intel half
+      # For every Mac at once, Apple Silicon and Intel in the same file, as the
+      # packager does it. Of what it makes only the bundles are used.
+      - name: Build plugin bundles (macOS)
         if: runner.os == 'macOS'
-        env:
-          TRUCE_AU_PLUGIN_ID: com.jardimsonoro.luxland
-          MACOSX_DEPLOYMENT_TARGET: "11.0"
-          CARGO_PROFILE_RELEASE_STRIP: "none"
         run: |
           set -euo pipefail
-          for f in au:component vst3:vst3 clap:clap; do
-            name="Luxland.${f#*:}"
-            bundle="target/bundles/$name"
-            cargo rustc --release --lib --crate-type cdylib --locked --target x86_64-apple-darwin --no-default-features --features "${f%%:*}" -- -C link-arg=-Wl,-S,-x
-            rm -rf intel && mkdir intel && ditto "$bundle" "intel/$name"
-            cp target/x86_64-apple-darwin/release/libluxland.dylib "intel/$name/Contents/MacOS/Luxland"
-            codesign --force --sign - "$bundle"
-            codesign --force --sign - "intel/$name"
-            cmp "$bundle/Contents/_CodeSignature/CodeResources" "intel/$name/Contents/_CodeSignature/CodeResources"
-            lipo -create "$bundle/Contents/MacOS/Luxland" "intel/$name/Contents/MacOS/Luxland" -output both
-            mv both "$bundle/Contents/MacOS/Luxland"
-            lipo -archs "$bundle/Contents/MacOS/Luxland"
-            codesign --verify --strict --all-architectures --verbose=2 "$bundle"
+          cargo truce package --formats clap,vst3,au2 --user --no-notarize --target-cpu baseline
+          mkdir -p target/bundles
+          for f in clap vst3 component; do
+            made="$(find target/package/macos -maxdepth 3 -type d -name "Luxland.$f" | head -1)"
+            rm -rf "target/bundles/Luxland.$f"
+            ditto "$made" "target/bundles/Luxland.$f"
+            lipo "target/bundles/Luxland.$f/Contents/MacOS/Luxland" -verify_arch arm64 x86_64
+            codesign --verify --strict --verbose=2 "target/bundles/Luxland.$f"
           done
 
       # What a host will do to it before anybody plays a note.
