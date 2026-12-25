@@ -108,6 +108,8 @@ Every third key from 21 to 108 at four strengths (30, 64, 100, 124), 1920 notes 
 
 The colour is within 0.5 dB on 76 % of the notes and within 1 dB on 93 % (on 98 % of those from C2 to B6); the fading within 0.5 dB on 86 % and within 1 dB on 98 %. What is left is nearly all in the top octave and under the lowest notes, where the source has a noise of its own 40 dB and more below the note. That noise is left out.
 
+At the rates of a host (44.1, 48 and 96 kHz), brought back to that of the source, the numbers are the same: tried on six notes. Held notes, seven of them, stay within 0.5 dB for four seconds, 1 dB for eight and mostly 2 dB for twelve.
+
 **With everything on**, as the plug-in opens (chorus and lamp), chords in both: over twelve seconds of a progression the average level of a third octave differs by 0.35 to 0.62 dB (the Harpsichord 0.98, the Clavichord 0.83). The source against itself, begun at another moment of its chorus, differs by 0.33 to 0.67. The width (side against middle) agrees to 0.2 dB.
 
 ## 6. Around it
