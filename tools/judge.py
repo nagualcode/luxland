@@ -7,7 +7,8 @@ Both are played at the rate of the source, so they can be subtracted sample by s
     colour mean difference of the spectrum in third octaves, dB, 30-300 ms and 0.4-1.6 s, over the bands
            that are within 36 dB of the loudest once weighted as the ear does (A)
     fade   mean difference of the loudness in 25 ms windows, dB, down to -45 dB
-    hit    mean difference of the first 40 ms, in 5 ms windows and octaves, dB
+    hit    mean difference of the first 40 ms, in 5 ms windows and octaves, dB, over what is within 40 dB of
+           the loudest, weighted the same way
 """
 import argparse
 import subprocess
@@ -36,13 +37,16 @@ def thirds(x, rate, a, b):
     return np.array([10 * np.log10(p[(f >= q * 2 ** (-1 / 6)) & (f < q * 2 ** (1 / 6))].sum() + 1e-12) for q in CENTRES if q < rate * 0.46])
 
 
+OCTAVES = np.array([60, 125, 250, 500, 1000, 2000, 4000, 8000])
+
+
 def onset(x, rate, w=0.005, n=8):
     out = []
     for i in range(n):
         s = x[int(i * w * rate):int((i + 2) * w * rate)]
         p = np.abs(np.fft.rfft(s * np.hanning(len(s)), 1024)) ** 2
         f = np.fft.rfftfreq(1024, 1 / rate)
-        out.append([10 * np.log10(p[(f >= q) & (f < 2 * q)].sum() + 1e-12) for q in (60, 125, 250, 500, 1000, 2000, 4000) if 2 * q <= rate / 2])
+        out.append([10 * np.log10(p[(f >= q) & (f < 2 * q)].sum() + 1e-12) for q in OCTAVES if 2 * q <= rate / 2])
     return np.array(out)
 
 
@@ -63,7 +67,8 @@ def compare(x, y, rate):
     ok = db(e[0]) > db(e[0].max()) - 45
     out["fade"] = np.abs(db(e[0]) - db(e[1]))[ok].mean()
     p, q = onset(x, rate), onset(y, rate)
-    ok = p > p.max() - 40
+    heard = p + ear(1.4 * OCTAVES[:p.shape[1]])
+    ok = heard > heard.max() - 40
     out["hit"] = np.abs(p - q)[ok].mean()
     return out
 

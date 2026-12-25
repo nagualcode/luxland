@@ -19,7 +19,7 @@ const CHUNK: usize = 64;
 /// about -20 LUFS, and there is room for the other hand.
 const HOUSE_LEVEL: f32 = 0.12;
 /// Everybody at the table is equally loud (`tools/level.py`), dB.
-const TRIM: [f32; TONES] = [-0.6, 2.0, 3.1, 7.6, 0.0, 1.1, -1.5, -0.8, 3.2, 3.6, 4.0, 5.4, 1.8, 4.7, 6.7, 4.4];
+const TRIM: [f32; TONES] = [-0.6, 2.0, 3.1, 7.7, 0.0, 1.1, -1.5, -0.8, 3.2, 3.6, 4.1, 5.5, 1.8, 4.7, 6.7, 4.4];
 /// Lines of the picture, and notes shown in it.
 pub const LINES: usize = 12;
 pub const SHOWN: usize = 24;
