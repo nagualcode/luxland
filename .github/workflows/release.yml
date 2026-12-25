@@ -210,8 +210,34 @@ jobs:
             dist/*.tar.gz
           if-no-files-found: error
 
+  # The archive, unpacked and installed the way anybody would, on the other
+  # kind of Mac.
+  intel:
+    needs: build
+    name: macOS on Intel, as downloaded
+    runs-on: macos-15-intel
+    timeout-minutes: 20
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: Luxland-macOS-universal
+          path: got
+      - name: Install and validate
+        env:
+          PLUGINVAL: https://github.com/Tracktion/pluginval/releases/download/v1.0.4
+        run: |
+          set -euo pipefail
+          uname -m
+          ditto -x -k got/*.zip .
+          Luxland-macOS-universal-v*/install.sh
+          codesign --verify --strict --verbose=2 "$HOME/Library/Audio/Plug-Ins/Components/Luxland.component"
+          curl -fsSL -o pv.zip "$PLUGINVAL/pluginval_macOS.zip"
+          unzip -oq pv.zip
+          ./pluginval.app/Contents/MacOS/pluginval --strictness-level 10 --skip-gui-tests --validate-in-process --validate "$HOME/Library/Audio/Plug-Ins/VST3/Luxland.vst3"
+          auval -strict -v aumu Luxl JdSn
+
   release:
-    needs: [version, build]
+    needs: [version, build, intel]
     if: startsWith(github.ref, 'refs/tags/v') || inputs.publish
     runs-on: ubuntu-latest
     steps:
