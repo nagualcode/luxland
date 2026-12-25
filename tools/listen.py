@@ -651,31 +651,6 @@ class Heard:
                 out[q] = out[j[np.argmin(np.abs(np.log(low[j] / low[q])))]]
         return out
 
-    def start(self, note, tone, keys, cents, usual):
-        """When the recipe begins. On another key every partial has moved by as many turns as its new
-        pitch makes before that moment, so the phases on the other keys tell."""
-        e, best = self.env[self.long[0]], []
-        level = np.abs(self.g) * np.abs(e[self.label, min(6, e.shape[1] - 1)])
-        for key, c in zip(keys, cents):
-            if key == self.key:
-                continue
-            x, rate = note(tone, key, self.long[0], 1.2, 1.2)
-            f = self.f * 2 ** ((key - self.key) / 12 + c[self.label] / 1200)
-            ok = np.where(f < rate * 0.49)[0]
-            g = gains(x, rate, f[ok], self.label[ok], e, self.frames, 0.05, 0.8)
-            near = (np.abs(db(np.abs(g) / np.abs(self.g[ok]))) < 1.0) & (level[ok] > level.max() * 2e-3) & (f[ok] > 4 * self.f0)
-            if near.sum() < 4:
-                continue
-            i = ok[near]
-            best.append((np.angle(g[near] / self.g[i]), f[i] - self.f[i], np.sqrt(level[i])))
-        if not best:
-            return usual, 0.0
-        turn, moved, w = (np.concatenate(q) for q in zip(*best))
-        at = np.arange(-0.0002, 0.0024, 0.000005)
-        fit = np.array([(w * np.cos(turn + 2 * np.pi * moved * u)).sum() for u in at]) / w.sum()
-        j = int(np.argmax(fit))
-        return (float(max(at[j], 0)), float(fit[j])) if fit[j] > 0.8 else (usual, float(fit[j]))
-
     def left(self, v):
         x = self.x[v][:int((self.frames[-1] + 0.05) * self.rate)]
         return x - self.model(np.arange(len(x)) / self.rate, self.env[v])

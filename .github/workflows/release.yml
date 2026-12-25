@@ -118,13 +118,18 @@ jobs:
         env:
           TRUCE_AU_PLUGIN_ID: com.jardimsonoro.luxland
           MACOSX_DEPLOYMENT_TARGET: "11.0"
+          # Files that rustc has stripped are now and then ones that codesign
+          # refuses to read. Apple's own tool does it instead.
+          CARGO_PROFILE_RELEASE_STRIP: "none"
         run: |
           set -euo pipefail
           for f in au:component vst3:vst3 clap:clap; do
             bundle="target/bundles/Luxland.${f#*:}"
             cargo rustc --release --lib --crate-type cdylib --locked --target x86_64-apple-darwin --no-default-features --features "${f%%:*}"
             bin="$(find "$bundle/Contents/MacOS" -type f | head -1)"
-            lipo -create "$bin" target/x86_64-apple-darwin/release/libluxland.dylib -output both
+            other=target/x86_64-apple-darwin/release/libluxland.dylib
+            strip -x "$other"
+            lipo -create "$bin" "$other" -output both
             mv both "$bin"
             codesign --force --sign - "$bundle"
             lipo -archs "$bin"
