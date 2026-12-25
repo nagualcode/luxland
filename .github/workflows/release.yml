@@ -113,32 +113,30 @@ jobs:
         run: cargo truce build ${{ matrix.formats }} --verbose || cargo truce build ${{ matrix.formats }}
 
       # The bundles are for the Mac they were built on; this adds the other.
+      # codesign does not take every file that has two halves, so each is
+      # signed in a bundle of its own, with the same contents, and then they
+      # are put together.
       - name: Add the Intel half
         if: runner.os == 'macOS'
         env:
           TRUCE_AU_PLUGIN_ID: com.jardimsonoro.luxland
           MACOSX_DEPLOYMENT_TARGET: "11.0"
-          # codesign would not read the VST3 after strip had been through it,
-          # Apple's or not. The linker leaves the names out instead (-S, -x).
           CARGO_PROFILE_RELEASE_STRIP: "none"
         run: |
           set -euo pipefail
           for f in au:component vst3:vst3 clap:clap; do
-            bundle="target/bundles/Luxland.${f#*:}"
+            name="Luxland.${f#*:}"
+            bundle="target/bundles/$name"
             cargo rustc --release --lib --crate-type cdylib --locked --target x86_64-apple-darwin --no-default-features --features "${f%%:*}" -- -C link-arg=-Wl,-S,-x
-            bin="$(find "$bundle/Contents/MacOS" -type f | head -1)"
-            other=target/x86_64-apple-darwin/release/libluxland.dylib
-            lipo -create "$bin" "$other" -output both
-            mv both "$bin"
-            codesign --force --sign - "$bundle" || {
-              # Enough to see what it did not like.
-              find "$bundle" -ls
-              lipo -detailed_info "$bin"
-              for x in "$other" "$bin"; do cp "$x" alone; codesign -vvv --force --sign - alone || true; done
-              otool -arch all -l "$bin" | grep -v "^ *\(vmsize\|vmaddr\|maxprot\|initprot\|reserved.\)" | tail -400
-              exit 1
-            }
-            lipo -archs "$bin"
+            rm -rf intel && mkdir intel && ditto "$bundle" "intel/$name"
+            cp target/x86_64-apple-darwin/release/libluxland.dylib "intel/$name/Contents/MacOS/Luxland"
+            codesign --force --sign - "$bundle"
+            codesign --force --sign - "intel/$name"
+            cmp "$bundle/Contents/_CodeSignature/CodeResources" "intel/$name/Contents/_CodeSignature/CodeResources"
+            lipo -create "$bundle/Contents/MacOS/Luxland" "intel/$name/Contents/MacOS/Luxland" -output both
+            mv both "$bundle/Contents/MacOS/Luxland"
+            lipo -archs "$bundle/Contents/MacOS/Luxland"
+            codesign --verify --strict --all-architectures --verbose=2 "$bundle"
           done
 
       # What a host will do to it before anybody plays a note.
