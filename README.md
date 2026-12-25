@@ -57,7 +57,7 @@ Below, on the ground, everything one can take hold of is a sun on its way across
 | Bright | The colour of a softer or a harder hand at the same loudness. It is not a filter: it asks the strands what they would have done. |
 | Punch | The knock. Down: no hammers, only what they left ringing. |
 | Release | How long a released key takes to stop, from a quarter of the measured time to four times. |
-| Chorus | Two hands moving against each other, one on each side. In mono it is not there at all, which engineers appreciated. |
+| Chorus | Two hands moving against each other, one on each side. In mono it all but disappears, which engineers appreciated. |
 | Phaser | Four stages a side, a quarter of a turn apart. |
 | Tremolo | Walks the sound from one side to the other. The mod wheel does it too. |
 | Space | The room behind the piano. |
@@ -140,15 +140,15 @@ The same key struck again under the pedal adds to what is still ringing, as it s
 
 **Is it a sample library?** No. There is no recording in it, not even a short one. There is a table of frequencies, levels, phases and speeds of decay, smaller than a photograph of a piano.
 
-**Is there AI in it?** No. There is arithmetic, and a certain amount of light.
+**Is there AI in the sound?** No. There is arithmetic, and a certain amount of light.
 
 **It is too clean.** Yes.
 
 **It is too in tune.** It is not. Look at the strands: they disagree by a few cents on every key. You are being flattered, which is different.
 
-**Why does the chorus disappear in mono?** Because what is added on one side is taken away on the other. It was a considerate decade in some respects.
+**Why does the chorus all but disappear in mono?** Because what is added on one side is taken away on the other. It was a considerate decade in some respects.
 
-**Is it affiliated with anybody?** No. It is not made, sponsored or approved by any manufacturer of musical instruments, and it contains nobody else's code and nobody else's memory chips.
+**Is it affiliated with anybody?** No. It is not made, sponsored or approved by any manufacturer of musical instruments, and there is no recording and no memory chip of theirs in it.
 
 **Which hits is it on?** It would rather not say. Play the first four presets of *Evenings* in order and you will have your suspicions.
 

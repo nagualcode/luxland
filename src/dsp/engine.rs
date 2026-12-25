@@ -3,6 +3,7 @@
 //! Notes → chorus → phaser → tremolo → lamp → room → out.
 
 use super::atlas::{Atlas, HOUSE_PITCH, TONES, atlas};
+use super::desk::Desk;
 use super::motion::{Chorus, Glide, Phaser, Tremolo};
 use super::space::Space;
 use super::voice::{Shade, Voice};
@@ -18,7 +19,7 @@ const CHUNK: usize = 64;
 /// about -20 LUFS, and there is room for the other hand.
 const HOUSE_LEVEL: f32 = 0.12;
 /// Everybody at the table is equally loud (`tools/level.py`), dB.
-const TRIM: [f32; TONES] = [0.0, 1.5, 2.7, 8.6, -0.2, 0.7, -2.1, -1.8, 2.7, 2.6, 3.4, 4.5, 0.8, 4.3, 7.5, 4.2];
+const TRIM: [f32; TONES] = [-0.6, 2.0, 3.1, 7.6, 0.0, 1.1, -1.5, -0.8, 3.2, 3.6, 4.0, 5.4, 1.8, 4.7, 6.7, 4.4];
 /// Lines of the picture, and notes shown in it.
 pub const LINES: usize = 12;
 pub const SHOWN: usize = 24;
@@ -121,6 +122,7 @@ pub struct Engine {
     soft: bool,
     pinned: Vec<u64>,
     clock: u64,
+    desk: Desk,
     /// Samples since anything was heard.
     quiet: u32,
     asleep: bool,
@@ -148,6 +150,7 @@ impl Engine {
             soft: false,
             pinned: Vec::with_capacity(POLYPHONY + SPARE),
             clock: 0,
+            desk: Desk::new(fs),
             quiet: 0,
             asleep: true,
             fs: f,
@@ -164,6 +167,7 @@ impl Engine {
             v.stop();
         }
         self.pinned.clear();
+        self.desk.clear();
         self.chorus.clear();
         self.phaser.clear();
         self.space.clear();
@@ -198,6 +202,8 @@ impl Engine {
         let tune = c.a4 / 440.0 * exp2(-HOUSE_PITCH / 1200.0);
         let ratio = exp2(self.bend.0 / 12.0);
         let second = c.second.filter(|_| c.blend > 0.0).map(|t| (t, super::db(c.blend * c.blend)));
+        let first = c.tone.min(TONES - 1);
+        let wait = self.desk.strike(self.clock + 1, first, self.atlas.tones[first].core);
         for (tone, db) in std::iter::once((c.tone, 0.0)).chain(second) {
             let i = self.place();
             self.clock += 1;
@@ -205,6 +211,7 @@ impl Engine {
             let zone = self.atlas.tones[tone].zone(key);
             let voice = &mut self.voices[i];
             voice.strike(self.atlas, zone, key, v, db + TRIM[tone], tune, ratio, c.stretch, c.shade);
+            voice.wait = wait;
             (voice.channel, voice.down, voice.kept, voice.age) = (channel, true, false, self.clock);
         }
     }
@@ -216,6 +223,7 @@ impl Engine {
                 v.kept = true;
             } else {
                 v.release();
+                self.desk.release(v.age);
             }
         }
     }
@@ -225,6 +233,7 @@ impl Engine {
             if !self.pedal && !self.pinned.contains(&v.age) {
                 v.kept = false;
                 v.release();
+                self.desk.release(v.age);
             }
         }
     }
@@ -273,6 +282,7 @@ impl Engine {
         for v in self.voices.iter_mut().filter(|v| v.active()) {
             (v.down, v.kept) = (false, false);
             v.release();
+            self.desk.release(v.age);
         }
     }
 
@@ -290,6 +300,7 @@ impl Engine {
 
     fn chunk(&mut self, c: &Controls, left: &mut [f32], right: &mut [f32]) {
         left.fill(0.0);
+        self.desk.pass(left.len());
         let glide = 1.0 - exp2(-(left.len() as f32) / (0.006 * self.fs));
         let bend = self.bend.to(self.bend_goal * c.bend_range, glide);
         if self.asleep {

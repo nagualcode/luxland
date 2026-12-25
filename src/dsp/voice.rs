@@ -131,6 +131,8 @@ pub struct Voice {
     /// Kept by the pedal.
     pub kept: bool,
     pub age: u64,
+    /// Samples until it is this one's turn to begin.
+    pub wait: u32,
 }
 
 pub(crate) fn level(at: &[f32; LEVELS], s: &Strand, v: f32) -> f32 {
@@ -173,6 +175,7 @@ impl Voice {
             down: false,
             kept: false,
             age: 0,
+            wait: 0,
         }
     }
 
@@ -202,6 +205,7 @@ impl Voice {
         self.vel = v;
         self.level = gain_db;
         self.t = 0.0;
+        self.wait = 0;
         self.off_at = None;
         self.leaving = None;
         self.steps = 0;
@@ -382,7 +386,8 @@ impl Voice {
         if self.zone.is_none() {
             return false;
         }
-        let mut done = 0;
+        let mut done = (self.wait as usize).min(out.len());
+        self.wait -= done as u32;
         while done < out.len() {
             let step = match self.t as f32 {
                 t if t < FIRST => FIRST_STEP,

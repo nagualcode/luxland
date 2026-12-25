@@ -15,6 +15,7 @@ from scipy.signal import lfilter
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 FS = 48000
+AIM = -20.0         # LUFS, for the phrase the plug-in is judged by
 
 
 def wav(path):
@@ -49,8 +50,8 @@ if __name__ == "__main__":
     trim = [float(v) for v in re.search(r"const TRIM: \[f32; TONES\] = \[(.*?)\];", engine, re.S).group(1).split(",") if v.strip()]
     params = open(os.path.join(ROOT, "src/params.rs")).read()
     names = re.findall(r'"([^"]+)"', re.search(r"NAMES: \[&str; TONES\] = \[(.*?)\];", params, re.S).group(1))
-    aim, _ = measure(render, "default")
-    print(f"as it opens: {aim:.2f} LUFS")
+    opens, _ = measure(render, "default")
+    print(f"as it opens: {opens:.2f} LUFS")
     if what == "tones":
         off = []
         for n in names:
@@ -59,7 +60,7 @@ if __name__ == "__main__":
             m = re.search(r"^volume = (\S+)$", open(f).read(), re.M)
             vol = float(m.group(1)) if m else 0.0
             l, peak = measure(render, n)
-            off.append(l - vol - aim)
+            off.append(l - vol - AIM)
             print(f"{n:16s} {l - vol:7.2f} LUFS  peak {peak:.2f}")
         print("TRIM:", ", ".join(f"{t - o:.1f}" for t, o in zip(trim, off)))
         print("off by at most", f"{max(abs(o) for o in off):.2f} dB")
@@ -70,7 +71,7 @@ if __name__ == "__main__":
             m = re.search(r"^volume = (\S+)\n", text, re.M)
             now = float(m.group(1)) if m else 0.0
             l, peak = measure(render, name)
-            new = round(float(np.clip(now + aim - l, -18, 12)), 1)
+            new = round(float(np.clip(now + AIM - l, -18, 12)), 1)
             text = re.sub(r"^volume = .*\n", "", text, flags=re.M)
             if abs(new) > 0.25:
                 # Before `stretch`, the only key that comes after it.

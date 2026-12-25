@@ -263,6 +263,23 @@ fn controllers_reach_the_piano() {
 
 /// Two tones under the same keys are the sum of the two.
 #[test]
+fn the_notes_of_a_chord_begin_one_after_another() {
+    // Two keys in the same instant, and two keys 0.4 ms apart: the same thing.
+    let c = plain(0);
+    let (mut a, mut b) = (Engine::new(48_000.0), Engine::new(48_000.0));
+    a.note_on(60, 0.7, 0, &c);
+    a.note_on(72, 0.7, 0, &c);
+    let x = render(&mut a, &c, 1.0);
+    b.note_on(60, 0.7, 0, &c);
+    let mut y = render(&mut b, &c, 19.0 / 48_000.0);
+    b.note_on(72, 0.7, 0, &c);
+    y.extend(render(&mut b, &c, 1.0));
+    let left: Vec<f32> = x.iter().zip(&y).map(|(x, y)| x - y).collect();
+    let (left, whole) = (rms(&left), rms(&x));
+    assert!(left < 0.003 * whole, "{} dB", db(left / whole));
+}
+
+#[test]
 fn two_residents_add_up() {
     let fs = 48_000.0;
     let one = |tone: usize, second: Option<usize>| {

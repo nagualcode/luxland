@@ -12,4 +12,4 @@ phaser = 0.72
 phaser_rate = 0.32
 space = 0.15
 decay = 1.8
-volume = 2.1
+volume = 2.0

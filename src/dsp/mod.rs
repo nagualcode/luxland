@@ -3,11 +3,13 @@
 //! - [`atlas`]: what the ear wrote down about the sixteen residents;
 //! - [`voice`]: one key: strands of partials, each with its own fading;
 //! - [`grain`]: the knock at the start of it;
+//! - [`desk`]: whose turn it is, to a tenth of a millisecond;
 //! - [`motion`]: chorus, phaser, tremolo;
 //! - [`space`]: the room;
 //! - [`engine`]: who plays, and in what order it all happens.
 
 pub mod atlas;
+pub mod desk;
 pub mod engine;
 pub mod grain;
 pub mod motion;

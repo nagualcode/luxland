@@ -36,11 +36,20 @@ const WET: f32 = 0.95;
 /// much, so that the chorus makes it wider and not louder.
 const MORE: f32 = 1.95;
 
+/// The delays are read between two of their own samples, which takes a little
+/// off the top: this much of the previous one is in it, on average.
+const BLUR: f32 = 0.115;
+/// The longest of their samples in ours, twice, at 384 kHz.
+const TRAIL: usize = 64;
+
 /// Dry in the middle. What is added on one side is taken away on the other,
-/// so in mono the chorus is not there at all.
+/// one sample of the original's later, so in mono next to nothing is left of
+/// it: only a shimmer at the very top.
 pub struct Chorus {
     line: Vec<f32>,
     at: usize,
+    /// The last of what was added.
+    trail: [f32; TRAIL],
     phase: f32,
     wet: Glide,
     swing: Glide,
@@ -51,11 +60,19 @@ pub struct Chorus {
 impl Chorus {
     pub fn new(fs: f32) -> Self {
         let len = ((fs * 0.016) as usize).next_power_of_two();
-        Self { line: vec![0.0; len], at: 0, phase: 0.25, wet: Glide::default(), swing: Glide::default(), scale: Glide(1.0), fs }
+        Self { line: vec![0.0; len], at: 0, trail: [0.0; TRAIL], phase: 0.25, wet: Glide::default(), swing: Glide::default(), scale: Glide(1.0), fs }
     }
 
     pub fn clear(&mut self) {
         self.line.fill(0.0);
+        self.trail.fill(0.0);
+    }
+
+    /// What was added a moment ago, `samples` whole ones and `f` of the next.
+    #[inline]
+    fn before(&self, samples: usize, f: f32) -> f32 {
+        let x = |k: usize| self.trail[self.at.wrapping_sub(k) % TRAIL];
+        x(samples) + f * (x(samples + 1) - x(samples))
     }
 
     #[inline]
@@ -89,6 +106,8 @@ impl Chorus {
         let swing = depth * (1.59 + 0.895 * depth);
         let ms = 0.001 * self.fs;
         let mask = self.line.len() - 1;
+        let one = (ms / core).min(TRAIL as f32 / 2.0 - 2.0);
+        let (one, two) = ((one as usize, one.fract()), ((2.0 * one) as usize, (2.0 * one).fract()));
         for (l, r) in left.iter_mut().zip(right.iter_mut()) {
             self.at = (self.at + 1) & mask;
             self.line[self.at] = *l;
@@ -102,9 +121,10 @@ impl Chorus {
             let far = self.tap((FAR_MS + swing * (1.0 + t)) * scale - 1.0);
             let even = 1.0 / (1.0 + MORE * wet * wet).sqrt();
             let dry = *l * (1.0 - wet * (1.0 - DRY));
-            let side = wet * WET * (near - far);
-            *l = even * (dry + side);
-            *r = even * (dry - side);
+            self.trail[self.at % TRAIL] = wet * WET * (near - far);
+            let (a, b, c) = (self.trail[self.at % TRAIL], self.before(one.0, one.1), self.before(two.0, two.1));
+            *l = even * (dry + a + BLUR * (b - a));
+            *r = even * (dry - b - BLUR * (c - b));
         }
     }
 }

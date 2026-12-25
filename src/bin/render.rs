@@ -2,8 +2,8 @@
 //!
 //! `luxland-render play <out.wav> <preset|default> [phrase] [rate]`: a phrase
 //! as the plug-in plays it. Phrases: evening, chords, scale, groove, low, one.
-//! `luxland-render events <out.wav> <tone> <list> <seconds> <rate>`: a list of
-//! notes, one a line: start length key velocity (0 to 1).
+//! `luxland-render events <out.wav> <tone> <list> <seconds> <rate> [A] [dry]`: a
+//! list of notes, one a line: start length key velocity (0 to 1).
 //! `luxland-render notes <jobs> <out.f32>`: single notes with nothing after
 //! them, one after another. A job is a line: tone key velocity hold total rate.
 //! `luxland-render room <out.wav> [decay]`: the room alone, after one clap.
@@ -146,9 +146,12 @@ fn save(out: &str, l: &[f32], r: &[f32], fs: f64) {
 
 /// A list of notes (start, length, key, velocity) on one tone, everything
 /// else as the plug-in opens.
-fn events(out: &str, tone: usize, list: &str, seconds: f32, fs: f64) {
+fn events(out: &str, tone: usize, list: &str, seconds: f32, fs: f64, a4: f32, dry: bool) {
     let mut c = LuxlandParams::new().controls();
-    c.tone = tone;
+    (c.tone, c.a4) = (tone, a4);
+    if dry {
+        (c.chorus, c.phaser, c.tremolo, c.lamp, c.space) = (0.0, 0.0, 0.0, 0.0, 0.0);
+    }
     let notes = std::fs::read_to_string(list).expect("list");
     let notes = notes.lines().map(|l| {
         let w: Vec<f32> = l.split_whitespace().map(|x| x.parse().expect("number")).collect();
@@ -227,11 +230,14 @@ fn main() {
         }
         Some("play") if a.len() > 3 => play(&a[2], &a[3], a.get(4).map_or("chords", String::as_str), a.get(5).and_then(|r| r.parse().ok()).unwrap_or(48_000.0)),
         Some("presets") => presets::library().iter().for_each(|p| println!("{}", p.name)),
-        Some("events") if a.len() > 6 => events(&a[2], a[3].parse().expect("tone"), &a[4], a[5].parse().expect("seconds"), a[6].parse().expect("rate")),
+        Some("events") if a.len() > 6 => {
+            let a4 = a.get(7).map_or(440.0, |x| x.parse().expect("A"));
+            events(&a[2], a[3].parse().expect("tone"), &a[4], a[5].parse().expect("seconds"), a[6].parse().expect("rate"), a4, a.get(8).is_some_and(|x| x == "dry"));
+        }
         Some("room") if a.len() > 2 => room(&a[2], a.get(3).and_then(|d| d.parse().ok()).unwrap_or(2.4)),
         Some("speed") => speed(),
         _ => eprintln!(
-            "luxland-render play <out.wav> <preset|default> [phrase] [rate] | events <out.wav> <tone> <list> <seconds> <rate> | presets | notes <jobs> <out.f32> | room <out.wav> [decay] | speed"
+            "luxland-render play <out.wav> <preset|default> [phrase] [rate] | events <out.wav> <tone> <list> <seconds> <rate> [A] [dry] | presets | notes <jobs> <out.f32> | room <out.wav> [decay] | speed"
         ),
     }
 }

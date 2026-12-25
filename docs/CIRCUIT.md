@@ -36,6 +36,7 @@ The engine was written from what the measurements showed, not from how the machi
 7. **Like a tape.** Inside a zone everything that belongs to the waveforms, attack included, runs faster on a higher key; the envelopes do not. All partials set out from one moment, 0.2 to 0.6 ms after the key.
 8. **Dampers** are a constant number of decibels per second for each part.
 9. **The same key struck again** under the pedal is added to what still rings, to within -78 dB.
+10. **One after another.** Keys that go down in the same instant do not begin in the same instant: each waits 0.40 ms for the one before it, and a key that comes up costs 0.12 ms. Once every voice has been used (16 of them for tones at 20 kHz, 10 at 32 kHz, as the service notes say [MAN]) it is 0.7 to 1.05 ms, depending on the tone, after a first wait of 0.35 ms, and a voice whose note was held for more than about half a second counts as used from then on. A player at a keyboard will not notice. A chord from a sequencer will: the octaves in it add up differently, by up to 12 dB for a single partial.
 
 ## 3. The model
 
@@ -53,6 +54,7 @@ key ──────► its recipe (88 for every tone)     │
 - A **partial** is an arrow that turns once per period (a phasor). Eight are turned at a time. None goes above half the rate its tone had in the source (10 or 16 kHz), whatever the rate of the host.
 - **Loose strands.** Two strings less than about a beat a second apart cannot be told apart by any window that is short enough to follow their fading. They are written down as one line whose phase is allowed to wander, which is what two beating strings look like from outside. How it wanders depends on the velocity, because the two answer it differently.
 - **The knock** is what the strands leave unexplained in the first hundredths of a second: up to 56 short grains, each tied to the strand whose answer to the hand it shares. So the hammer gets brighter with the note.
+- **The reception desk** (`dsp/desk.rs`) is §2.10: a queue, and sixteen or ten chairs. It decides when a note begins and nothing else; Luxland sounds 48 notes at a time.
 - **Every key has a recipe of its own**, 1408 in all, although neighbours are close relatives (§2.6). The first version kept one per zone and moved it like a tape (§2.7). That got the notes right and the attacks of the neighbours less so: part of the thump does not follow the key. Beyond the 88 keys the last recipe is still moved like a tape.
 
 ## 4. How it was heard
@@ -77,11 +79,39 @@ Then every key by itself, with the partials of its zone (`keys.py`, `recipe.py`,
 
 `tools/judge.py` plays both and compares.
 
-The atlas in this commit is that of the first round, one recipe for every zone (§3, *Every key*). The second round, with a recipe for every key, is still being heard; the table comes with it.
+Every third key from 21 to 108 at four strengths (30, 64, 100, 124), 1920 notes in all, without effects on either side. Medians for each tone:
+
+| Tone | First 40 ms | 40 to 500 ms | Colour | Colour, later | Fading | Attack |
+|---|---|---|---|---|---|---|
+| Grand | −26 dB | −28 dB | 0.25 dB | 0.32 dB | 0.35 dB | 0.6 dB |
+| Close Grand | −25 dB | −28 dB | 0.32 dB | 0.32 dB | 0.31 dB | 0.8 dB |
+| Electric Grand | −21 dB | −26 dB | 0.28 dB | 0.25 dB | 0.26 dB | 1.0 dB |
+| Harpsichord | −19 dB | −26 dB | 0.29 dB | 0.30 dB | 0.20 dB | 2.1 dB |
+| Clav | −24 dB | −27 dB | 0.37 dB | 0.39 dB | 0.26 dB | 0.9 dB |
+| Vibes | −24 dB | −31 dB | 0.27 dB | 0.23 dB | 0.23 dB | 0.8 dB |
+| Tine | −23 dB | −30 dB | 0.33 dB | 0.26 dB | 0.26 dB | 0.7 dB |
+| Glass | −27 dB | −34 dB | 0.23 dB | 0.21 dB | 0.15 dB | 0.3 dB |
+| Velvet | −22 dB | −30 dB | 0.35 dB | 0.34 dB | 0.22 dB | 0.9 dB |
+| Bell | −21 dB | −26 dB | 0.44 dB | 0.41 dB | 0.25 dB | 1.0 dB |
+| Silk | −21 dB | −31 dB | 0.34 dB | 0.27 dB | 0.22 dB | 0.8 dB |
+| Crystal | −26 dB | −32 dB | 0.26 dB | 0.24 dB | 0.19 dB | 0.3 dB |
+| Parlour | −24 dB | −27 dB | 0.32 dB | 0.30 dB | 0.26 dB | 0.8 dB |
+| Studio Electric | −19 dB | −27 dB | 0.27 dB | 0.22 dB | 0.25 dB | 1.4 dB |
+| Clavichord | −25 dB | −27 dB | 0.30 dB | 0.35 dB | 0.24 dB | 0.9 dB |
+| Mallets | −26 dB | −30 dB | 0.26 dB | 0.22 dB | 0.24 dB | 0.3 dB |
+
+- *First 40 ms* and *40 to 500 ms*: how loud the rest is when one is subtracted from the other sample by sample. Two recordings of the same key on the same piano would leave about 0 dB; −20 dB means that the waveforms are the same to within a tenth.
+- *Colour*: how much the spectrum differs, on average over third octaves within 36 dB of the loudest (weighted as the ear does), 30 to 300 ms after the key; *later* from 0.4 to 1.6 s.
+- *Fading*: how much the loudness differs, on average over windows of 25 ms, down to −45 dB.
+- *Attack*: the same in windows of 5 ms and octaves, over the first 40 ms.
+
+The colour is within 0.5 dB on 71 % of the notes and within 1 dB on 90 %; the fading within 0.5 dB on 85 % and within 1 dB on 96 %. The exceptions are nearly all in the top octave, and are being heard again.
+
+**With everything on**, as the plug-in opens (chorus and lamp), chords in both: the average level of a third octave differs by 0.36 dB on the Tine, 0.48 dB on the Crystal and 0.77 dB on the Grand. The source against itself, begun at another moment of its chorus, differs by 0.40, 0.43 and 0.49 dB. The width (side against middle) agrees to 0.1 dB.
 
 ## 6. Around it
 
-- **Chorus** [MEASURED]. One delay line with two taps that swing against each other in straight lines; their difference is added on one side and taken away on the other, so mono hears none of it. At rest 5.15 and 5.90 ms; the swing grows from 0 to 4.5 ms with the depth, a little faster than in proportion. Dry 0.962, each tap 0.95; the sum of it all is 4.7 dB louder than the note alone, which we take away again, so that the control changes the width and not the loudness [DESIGN]. The period at the setting the plug-in opens with is 3.04 s (tones that run at 20 kHz) and 1.90 s (32 kHz): the delays scale the same way, and so do ours. Detune at the default ±5 cents. The published service data describe the same law with a period of 2700 to 175 ms [MAN].
+- **Chorus** [MEASURED]. One delay line with two taps that swing against each other in straight lines; their difference is added on one side and taken away on the other, so mono hears next to nothing of it. Not nothing: one side is one of the source's samples late (50 µs at 20 kHz), which leaves a shimmer at the top of the mono sum; and the delays are read between two samples, which takes about 1 dB off above 6 kHz. Both are in ours. At rest 5.15 and 5.90 ms; the swing grows from 0 to 4.5 ms with the depth, a little faster than in proportion. Dry 0.962, each tap 0.95; the sum of it all is 4.7 dB louder than the note alone, which we take away again, so that the control changes the width and not the loudness [DESIGN]. The period at the setting the plug-in opens with is 3.04 s (tones that run at 20 kHz) and 1.90 s (32 kHz): the delays scale the same way, and so do ours. Detune at the default ±5 cents. The published service data describe the same law with a period of 2700 to 175 ms [MAN].
 - **Tremolo**: antiphase between the sides [MAN], sine [MEASURED], 0.3 to 9 Hz here.
 - **Phaser**: a phaser came with the later stage models [MAN]. Ours is our own: four first-order stages a side, 260 Hz to 2.3 kHz, a quarter of a turn between the sides [DESIGN].
 - **Lamp**: a bell at 350 Hz, Q 0.2, +8 dB at 100 %. The reference puts it after the effects to make up for the output stage; so do we [MEASURED], but on a control.
@@ -108,7 +138,7 @@ The sixteen *Residents* are the tones as measured. The others are settings of ou
 
 ## 8. Real time
 
-Nothing is allocated, locked or read while it plays (a test counts), subnormals are flushed, and an engine with nothing ringing stops and gives exact zeros. How much of a core it takes comes with the second round.
+On one core of a 2.1 GHz server, at 48 kHz: five notes of the Grand take 1.2 to 2.1 %, twenty with the pedal down 3 to 4 %, two residents under ten notes 2.2 %, the Velvet 1 %. Nothing is allocated, locked or read while it plays (a test counts), subnormals are flushed, and an engine with nothing ringing stops and gives exact zeros.
 
 ## 9. Sources
 

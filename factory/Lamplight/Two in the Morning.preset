@@ -10,3 +10,4 @@ chorus = 0.75
 chorus_rate = 0.42
 space = 0.25
 decay = 2.2
+volume = 0.3

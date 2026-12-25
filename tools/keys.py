@@ -5,6 +5,9 @@ together. Here every key of the zone is played again and gets a recipe of its ow
 its own tuning, its own beats, its own knock.
 
     python3 keys.py <folder with source.py> <folder of atlas.py> <output folder> [processes] [tone:key ...]
+
+Some keys do not take after their neighbours. With `--fresh` the keys named are heard from nothing, as
+in the first round, and whichever recipe leaves less unexplained is kept.
 """
 import glob
 import os
@@ -83,14 +86,20 @@ class Key(Heard):
         self.env = {v: e[i] for i, v in enumerate(LONG)}
 
 
+def unexplained(score, hit):
+    """What a recipe leaves over, as a share of the power."""
+    s = np.nan_to_num(np.append(score[:3], np.mean(hit)), nan=0.0, posinf=0.0, neginf=-60.0)
+    return float((10 ** (np.maximum(s, -45) / 10) * (0.5, 1, 1, 0.5)).sum())
+
+
 def one(job):
-    path, tone, key, folder = job
+    path, tone, key, folder, fresh = job
     out = os.path.join(folder, f"{tone:02d}-{key:03d}.npz")
-    if os.path.exists(out):
+    if os.path.exists(out) and not fresh:
         return out + " (kept)"
     t = time.time()
     try:
-        h = Key(np.load(path), tone, key)
+        h = Heard(note, tone, key, LONG, seconds(key)) if fresh else Key(np.load(path), tone, key)
         q = Recipe(h, note, tone)
         rel = h.release(note, tone)
     except Exception as e:
@@ -99,6 +108,13 @@ def one(job):
     share = lambda r, x, a, b: float(db(np.linalg.norm(r[int(a * rate):int(b * rate)]) / np.linalg.norm(x[int(a * rate):int(b * rate)])))
     score = [share(r, x, a, b) for a, b in ((0.03, 0.1), (0.1, 0.4), (0.4, 1.5), (1.5, 4))]
     hit = [share(q.after[v], q.x[v] * q.norm[v], 0, 0.04) for v in (4, 14, 23)]
+    said = f"score {' '.join(f'{s:.0f}' for s in score)} hit {' '.join(f'{s:.0f}' for s in hit)}"
+    if fresh and os.path.exists(out):
+        d = np.load(out)
+        was, now = unexplained(d["score"], d["hit"]), unexplained(score, hit)
+        said += f"  was {' '.join(f'{s:.0f}' for s in d['score'])}, {db(np.sqrt(now / was)):+.1f} dB"
+        if now >= was:
+            return f"{out} no better: {said}  {time.time() - t:.0f} s"
     bends, shape = np.zeros((h.k, 12)), np.zeros((h.k, 8, 12))
     for k, (at, z) in enumerate(q.nodes):
         bends[k, :len(at)] = at
@@ -106,20 +122,23 @@ def one(job):
     np.savez_compressed(out, tone=tone, lo=key, hi=key, key=key, rate=rate, f=h.f, g=h.g, label=h.label, loose=np.array(sorted(h.loose), int),
                         level=q.level, bends=np.array([len(n[0]) for n in q.nodes]), time=bends, shape=shape, on=q.on, settled=q.settled,
                         atoms=q.atoms, gain=q.gain, pitch=np.zeros((1, h.k)), release=rel, start=0.0004, score=score, hit=hit)
-    return f"{out} P {len(h.f)} K {h.k} loose {len(h.loose)} score {' '.join(f'{s:.0f}' for s in score)} hit {' '.join(f'{s:.0f}' for s in hit)}  {time.time() - t:.0f} s"
+    return f"{out} P {len(h.f)} K {h.k} loose {len(h.loose)} {said}  {time.time() - t:.0f} s"
 
 
 if __name__ == "__main__":
     from multiprocessing import Pool
-    zones, folder = sys.argv[2], sys.argv[3]
-    procs = int(sys.argv[4]) if len(sys.argv) > 4 else 1
-    only = {tuple(map(int, a.split(":"))) for a in sys.argv[5:]}
+    fresh = "--fresh" in sys.argv
+    args = [a for a in sys.argv if a != "--fresh"]
+    zones, folder = args[2], args[3]
+    procs = int(args[4]) if len(args) > 4 else 1
+    only = [tuple(map(int, a.split(":"))) for a in args[5:]]
     os.makedirs(folder, exist_ok=True)
     jobs = []
     for p in sorted(glob.glob(os.path.join(zones, "*.npz"))):
         d = np.load(p)
-        jobs += [(p, int(d["tone"]), k, folder) for k in range(int(d["lo"]), int(d["hi"]) + 1) if not only or (int(d["tone"]), k) in only]
-    jobs.sort(key=lambda j: abs(j[2] - 60))
+        jobs += [(p, int(d["tone"]), k, folder, fresh) for k in range(int(d["lo"]), int(d["hi"]) + 1) if not only or (int(d["tone"]), k) in only]
+    # In the order they were asked for, or from the middle outwards.
+    jobs.sort(key=lambda j: only.index(j[1:3]) if only else abs(j[2] - 60))
     print(len(jobs), "keys", flush=True)
     with Pool(procs, maxtasksperchild=40) as pool:
         for s in pool.imap_unordered(one, jobs, chunksize=1):
